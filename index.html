@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM Économie - Interactive Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f9; color: #333; padding: 20px; max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; color: #2c3e50; }
+        .question-card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .question-text { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { padding: 10px 15px; border: 2px solid #ddd; background: #fff; border-radius: 5px; cursor: pointer; text-align: left; transition: all 0.2s; font-size: 1em; }
+        .option-btn:hover { background-color: #f0f0f0; border-color: #bbb; }
+        
+        /* States for answers */
+        .correct { background-color: #d4edda !important; border-color: #c3e6cb !important; color: #155724; }
+        .wrong { background-color: #f8d7da !important; border-color: #f5c6cb !important; color: #721c24; }
+        .disabled { pointer-events: none; opacity: 0.7; }
+        
+        .feedback { margin-top: 10px; font-style: italic; font-size: 0.9em; display: none; }
+        .score-box { text-align: center; font-size: 1.2em; margin-top: 30px; padding: 20px; background: #2c3e50; color: white; border-radius: 8px; position: sticky; bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1>QCM Économie & Entreprise</h1>
+    <p style="text-align: center;">Cliquez sur la bonne réponse. Le résultat s'affiche instantanément.</p>
+
+    <div id="quiz-container">
+        </div>
+
+    <div class="score-box" id="score-display">
+        Score: 0 / 15
+    </div>
+
+    <script>
+        // Data derived from your uploaded chapters
+        const quizData = [
+            {
+                q: "1. (Chap I) Quelle est la définition de l'économie ?",
+                options: [
+                    "A. La science de la gestion de l'argent uniquement.",
+                    "B. La science qui étudie l'allocation des ressources rares pour satisfaire des besoins illimités.",
+                    "C. La science qui étudie la fabrication des machines industrielles."
+                ],
+                correct: 1,
+                explanation: "L'économie traite de la rareté des ressources face aux besoins illimités de l'homme."
+            },
+            {
+                q: "2. (Chap I) Dans le circuit économique, que représentent les flux réels ?",
+                options: [
+                    "A. La circulation de l'argent (monnaie).",
+                    "B. La circulation des biens, des services et de la force de travail.",
+                    "C. Les échanges virtuels sur internet."
+                ],
+                correct: 1,
+                explanation: "Les flux réels concernent les biens physiques et services, par opposition aux flux monétaires."
+            },
+            {
+                q: "3. (Chap I) Quel secteur regroupe la transformation des matières premières (industrie) ?",
+                options: [
+                    "A. Le secteur Primaire.",
+                    "B. Le secteur Secondaire.",
+                    "C. Le secteur Tertiaire."
+                ],
+                correct: 1,
+                explanation: "Primaire = Extraction; Secondaire = Transformation (Industrie); Tertiaire = Services."
+            },
+            {
+                q: "4. (Chap II) Comment se caractérise le marché dans l'économie numérique ?",
+                options: [
+                    "A. Par des frontières physiques strictes.",
+                    "B. Par l'instantanéité, l'ouverture mondiale et la transparence des prix.",
+                    "C. Par une absence totale de règles."
+                ],
+                correct: 1,
+                explanation: "Le cours mentionne l'instantanéité et l'ouverture globale comme piliers du marché numérique."
+            },
+            {
+                q: "5. (Chap II) Selon la loi de l'offre, si le prix de vente augmente :",
+                options: [
+                    "A. L'offre des producteurs a tendance à augmenter.",
+                    "B. L'offre des producteurs diminue.",
+                    "C. L'offre reste inchangée."
+                ],
+                correct: 0,
+                explanation: "Un prix plus élevé incite les producteurs à produire plus pour maximiser leurs profits."
+            },
+            {
+                q: "6. (Chap II) Qu'est-ce que la Demande ?",
+                options: [
+                    "A. La quantité de produits stockés dans les usines.",
+                    "B. La quantité que les consommateurs sont prêts à acheter à un prix donné.",
+                    "C. Le volume total des ventes réalisées."
+                ],
+                correct: 1,
+                explanation: "La demande représente l'intention et la capacité d'achat des consommateurs."
+            },
+            {
+                q: "7. (Chap III) Le Macroenvironnement concerne :",
+                options: [
+                    "A. Les facteurs internes à l'entreprise (salariés, machines).",
+                    "B. Les facteurs globaux incontrôlables (Politique, Économique, Légal...).",
+                    "C. Les relations directes avec les fournisseurs."
+                ],
+                correct: 1,
+                explanation: "Le macroenvironnement (PESTEL) s'impose à l'entreprise, elle ne le contrôle pas."
+            },
+            {
+                q: "8. (Chap III) Dans l'analyse PESTEL, que signifie le 'E' qui concerne l'écologie ?",
+                options: [
+                    "A. Économique.",
+                    "B. Environnemental (Écologique).",
+                    "C. Électronique."
+                ],
+                correct: 1,
+                explanation: "PESTEL : Politique, Économique, Socioculturel, Technologique, Écologique, Légal."
+            },
+            {
+                q: "9. (Chap III) L'inflation et le pouvoir d'achat sont des facteurs :",
+                options: [
+                    "A. Socioculturels.",
+                    "B. Économiques.",
+                    "C. Technologiques."
+                ],
+                correct: 1,
+                explanation: "Ce sont des variables purement économiques influençant le marché."
+            },
+            {
+                q: "10. (Chap III) Le Microenvironnement inclut :",
+                options: [
+                    "A. Les lois internationales.",
+                    "B. Les clients, fournisseurs, concurrents et distributeurs.",
+                    "C. Le climat général du pays."
+                ],
+                correct: 1,
+                explanation: "Le microenvironnement concerne les acteurs en contact direct avec l'entreprise."
+            },
+            {
+                q: "11. (Chap VI) Les fonctions 'Opérationnelles' sont celles qui :",
+                options: [
+                    "A. Gèrent uniquement l'administratif.",
+                    "B. Créent directement de la valeur (Production, Commercial, Logistique).",
+                    "C. S'occupent de la comptabilité uniquement."
+                ],
+                correct: 1,
+                explanation: "Elles sont au cœur de l'activité (Business Core) contrairement aux fonctions supports."
+            },
+            {
+                q: "12. (Chap VI) Quel est un objectif clé de la fonction Production ?",
+                options: [
+                    "A. Augmenter les stocks au maximum.",
+                    "B. Optimiser le triptyque Qualité - Coût - Délais.",
+                    "C. Recruter le personnel."
+                ],
+                correct: 1,
+                explanation: "La production doit être efficace : bonne qualité, moindre coût, délais respectés."
+            },
+            {
+                q: "13. (Chap VI) La fonction Commerciale s'occupe de :",
+                options: [
+                    "A. Transformer la matière première.",
+                    "B. L'étude de marché et la vente.",
+                    "C. Payer les impôts."
+                ],
+                correct: 1,
+                explanation: "Elle fait le lien entre l'entreprise et le client (Marketing et Vente)."
+            },
+            {
+                q: "14. (Chap VI) La fonction Ressources Humaines (RH) est une fonction :",
+                options: [
+                    "A. Opérationnelle.",
+                    "B. Support.",
+                    "C. Externe."
+                ],
+                correct: 1,
+                explanation: "Elle soutient les autres services en gérant le personnel, c'est une fonction support."
+            },
+            {
+                q: "15. (Général) Pourquoi l'innovation est-elle cruciale pour l'entreprise ?",
+                options: [
+                    "A. Pour faire joli dans les publicités.",
+                    "B. Pour maintenir sa compétitivité face à la concurrence.",
+                    "C. Pour dépenser son budget excédentaire."
+                ],
+                correct: 1,
+                explanation: "L'innovation permet de se différencier et de survivre sur un marché concurrentiel."
+            }
+        ];
+
+        let score = 0;
+        const container = document.getElementById('quiz-container');
+        const scoreDisplay = document.getElementById('score-display');
+
+        quizData.forEach((data, index) => {
+            // Create Card
+            const card = document.createElement('div');
+            card.className = 'question-card';
+
+            // Question Text
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = data.q;
+            card.appendChild(qText);
+
+            // Options container
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+
+            // Feedback element
+            const feedback = document.createElement('div');
+            feedback.className = 'feedback';
+            feedback.id = `feedback-${index}`;
+
+            // Create Buttons
+            data.options.forEach((opt, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, optIndex, btn, data.correct, feedback, data.explanation);
+                optionsDiv.appendChild(btn);
+            });
+
+            card.appendChild(optionsDiv);
+            card.appendChild(feedback);
+            container.appendChild(card);
+        });
+
+        function checkAnswer(qIndex, selectedIndex, btnElement, correctIndex, feedbackElement, explanation) {
+            // Prevent multiple clicks on the same question
+            const parent = btnElement.parentElement;
+            const buttons = parent.getElementsByClassName('option-btn');
+            
+            // Check if already answered
+            if (parent.getAttribute('data-answered') === 'true') return;
+            parent.setAttribute('data-answered', 'true');
+
+            // Disable all buttons in this card
+            for (let btn of buttons) {
+                btn.classList.add('disabled');
+            }
+
+            // Highlight chosen answer
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct');
+                score++;
+                feedbackElement.style.color = 'green';
+                feedbackElement.innerHTML = `<strong>Correct !</strong> ${explanation}`;
+            } else {
+                btnElement.classList.add('wrong');
+                // Highlight the correct one to show user
+                buttons[correctIndex].classList.remove('disabled'); // Keep correct one visible
+                buttons[correctIndex].classList.add('correct');
+                feedbackElement.style.color = '#721c24';
+                feedbackElement.innerHTML = `<strong>Incorrect.</strong> ${explanation}`;
+            }
+
+            feedbackElement.style.display = 'block';
+            scoreDisplay.innerText = `Score: ${score} / 15`;
+        }
+    </script>
+</body>
+</html>
